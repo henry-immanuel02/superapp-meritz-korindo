@@ -10,7 +10,7 @@ st.set_page_config(page_title='Reconcile – Earned Premium', layout='wide')
 from auth import require_login
 require_login()
 from earned import add_ri, calculate, REQUIRED
-from style import executive_style
+from style import executive_style, executive_table
 from datetime import date
 executive_style()
 st.markdown('<div class="exec-banner"><span>ACTUARIAL INTELLIGENCE / PREMIUM ANALYTICS</span><b>Reconcile — Earned Premium</b><span>Portfolio data management · Daily pro-rata earning engine</span></div>',unsafe_allow_html=True)
@@ -58,7 +58,7 @@ def template_bytes(cols, types, nullable):
     return buf.getvalue()
 st.download_button('Download Excel template', template_bytes(cols,[str(f.type) for f in schema],[f.nullable for f in schema]), 'Earned_Premium_Template.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 with st.expander('Expected column schema'):
-    st.dataframe(pd.DataFrame({'Column':cols,'Type':[str(f.type) for f in schema]}), hide_index=True)
+    executive_table(pd.DataFrame({'Column':cols,'Type':[str(f.type) for f in schema]}), height=320)
 
 st.subheader('Upload additional data')
 upload = st.file_uploader('Upload Excel (.xlsx)', type=['xlsx'],key=f'upload_{st.session_state.get("upload_version",0)}')
@@ -133,7 +133,7 @@ def preview():
     part=t.slice((page-1)*size,size)
     part=add_ri(part)
     part=part.select(['COB']+[c for c in part.column_names if c!='COB'])
-    st.dataframe(part.to_pandas(),hide_index=True,use_container_width=True)
+    executive_table(part.to_pandas(), height=520)
     st.caption(f'Page {page:,} of {pages:,} · {t.num_rows:,} records · Only current page converted to pandas')
 preview()
 st.caption('Uploads are session-only. Exact repeated file/worksheet is blocked; distinct files with overlapping records are not automatically deduplicated.')
@@ -173,7 +173,7 @@ if st.session_state.get('show_calculation'):
         m=st.columns(3)
         for c,label,col in zip(m,['Gross earned premium','RI earned premium','Net earned premium'],result.columns[2:]):
             c.metric(label,f'{result[col].sum():,.2f}')
-        st.dataframe(result,hide_index=True,use_container_width=True,column_config={c:st.column_config.NumberColumn(c,format='accounting') for c in result.columns[2:]})
+        executive_table(result, height=540)
         out=BytesIO()
         with pd.ExcelWriter(out,engine='openpyxl') as writer:
             result.to_excel(writer,index=False,sheet_name='Earned Premium')
