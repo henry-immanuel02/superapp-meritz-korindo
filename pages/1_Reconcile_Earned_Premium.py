@@ -7,6 +7,8 @@ import pyarrow.parquet as pq
 import streamlit as st
 
 st.set_page_config(page_title='Reconcile – Earned Premium', layout='wide')
+from auth import require_login
+require_login()
 st.title('Reconcile – Earned Premium')
 root = Path(__file__).resolve().parents[1]
 path = root / 'data' / 'Reconcile 2017-2025.parquet'
