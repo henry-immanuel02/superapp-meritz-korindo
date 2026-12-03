@@ -63,11 +63,13 @@ def executive_table(df, *, height=460):
     st.markdown(f'<div class="exec-table-wrap" style="max-height:{int(height)}px" tabindex="0" role="region" aria-label="Data table"><table class="exec-table"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
 
 
-def executive_table(df):
+def executive_table(df, height=None, **kwargs):
     import streamlit as st
 
-    return st.dataframe(
-        df,
-        use_container_width=True,
-        hide_index=True
-    )
+    kwargs.setdefault("width", "stretch")
+    kwargs.setdefault("hide_index", True)
+
+    if height is not None:
+        kwargs["height"] = height
+
+    return st.dataframe(df, **kwargs)
