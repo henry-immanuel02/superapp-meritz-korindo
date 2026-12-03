@@ -61,3 +61,13 @@ def executive_table(df, *, height=460):
     if not rows:
         rows = f'<tr><td colspan="{max(1,len(columns))}" class="muted">No records available</td></tr>'
     st.markdown(f'<div class="exec-table-wrap" style="max-height:{int(height)}px" tabindex="0" role="region" aria-label="Data table"><table class="exec-table"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>', unsafe_allow_html=True)
+
+
+def executive_table(df):
+    import streamlit as st
+
+    return st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True
+    )
