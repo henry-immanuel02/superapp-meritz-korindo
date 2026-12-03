@@ -4,7 +4,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 RI_P = ['REINSURANCE_PREMIUM_'+s for s in ['BPPDAN','MAIPARK','QUOTASHARE','SURPLUS_1','FAC_OUT']]
 RI_C = ['REINSURANCE_COMMISSION_'+s for s in ['BPPDAN','MAIPARK','QUOTASHARE','SURPLUS_1','FAC_OUT']]
-GROSS = ['PREMIUM_GROSS','DISCOUNT','COMMISSION_INWARD_COINSURANCE','COMMISSION_INWARD_REINSURANCE','COMMISSION_AGENT','VAT']
+GROSS = ['PREMIUM_GROSS','DISCOUNT','COMMISSION_INWARD_COINSURANCE','COMMISSION_INWARD_REINSURANCE','COMMISSION_BROKER','COMMISSION_AGENT','VAT']
 REQUIRED = ['COB','INCEPTION','EXPIRY'] + GROSS + RI_P + RI_C
 
 def add_ri(table):
@@ -19,7 +19,9 @@ def add_ri(table):
             table = table.append_column(name,total)
     return table
 
-def calculate(table, as_at, years, inclusive_expiry=False):
+def calculate(table, as_at, years, inclusive_expiry=True):
+    # Excel: expiry - inception + 1; monthly As At remains inclusive.
+    # All source amounts are already IDR; no FX conversion.
     years = sorted(set(years))
     if not years: raise ValueError('Select at least one earned year.')
     cutoff = pd.Timestamp(as_at).normalize()+pd.Timedelta(days=1)
